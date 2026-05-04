@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio Create — Running Pipeline</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --text-dim: #8b949e;
+      --accent: #58a6ff;
+      --good: #238636;
+      --bad: #da3633;
+      --gold: #d29922;
+      --phosphor: #39ff14;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "SF Mono", Monaco, "Courier New", monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+    .nav {
+      margin-bottom: 2rem;
+    }
+    .nav a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.8rem;
+      margin: 0 0.3rem;
+    }
+    .nav a:hover { background: var(--surface); }
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .header h1 {
+      font-size: 1.6rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+    .header p {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+    .status-bar {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .status-item {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+    .status-item strong {
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .status-item .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 0.4rem;
+    }
+    .dot-running { background: var(--accent); animation: pulse 1.2s infinite; }
+    .dot-idle { background: var(--text-dim); }
+    .dot-completed { background: var(--good); }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    .pipeline {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      max-width: 900px;
+      width: 100%;
+    }
+    .stage {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 1.2rem 1.5rem;
+      width: 100%;
+      max-width: 520px;
+      position: relative;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .stage.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 0 20px rgba(88,166,255,0.1);
+    }
+    .stage.completed {
+      border-color: var(--good);
+      opacity: 0.85;
+    }
+    .stage-title {
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stage-status {
+      font-size: 0.65rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .status-pending { background: var(--bg); color: var(--text-dim); border: 1px solid var(--border); }
+    .status-active { background: rgba(88,166,255,0.15); color: var(--accent); border: 1px solid var(--accent); }
+    .status-completed { background: rgba(35,134,54,0.15); color: var(--good); border: 1px solid var(--good); }
+    .stage-body {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+    .stage-body ul {
+      list-style: none;
+      padding-left: 0;
+    }
+    .stage-body li {
+      padding: 0.15rem 0;
+      padding-left: 1.2rem;
+      position: relative;
+    }
+    .stage-body li::before {
+      content: "\u2014";
+      position: absolute;
+      left: 0;
+      color: var(--border);
+    }
+    .stage-actions {
+      margin-top: 0.75rem;
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      font-family: inherit;
+      font-size: 0.7rem;
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.7rem;
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.15s;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: #79b8ff; }
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .arrow {
+      width: 2px;
+      height: 2rem;
+      background: var(--border);
+      position: relative;
+    }
+    .arrow::after {
+      content: "\u25BC";
+      position: absolute;
+      bottom: -0.6rem;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--border);
+      font-size: 0.6rem;
+    }
+    .arrow.loop {
+      height: 3rem;
+      background: var(--gold);
+    }
+    .arrow.loop::after { color: var(--gold); }
+    .arrow.good {
+      background: var(--good);
+    }
+    .arrow.good::after { color: var(--good); }
+    .arrow.completed::after { color: var(--good); }
+    .arrow.active::after { color: var(--accent); }
+    .loop-label {
+      position: absolute;
+      right: -130px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.7rem;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+    .agents-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+    .agent-tag {
+      font-size: 0.65rem;
+      padding: 0.2rem 0.5rem;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-dim);
+    }
+    .recent-runs {
+      max-width: 520px;
+      width: 100%;
+      margin-top: 2rem;
+    }
+    .recent-runs h3 {
+      font-size: 0.9rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+    .run-item {
+      font-size: 0.75rem;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 0.4rem;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .run-item .agent { color: var(--accent); }
+    .run-item .project { color: var(--gold); }
+    .run-item .time { color: var(--text-dim); }
+    .badge {
+      display: inline-block;
+      font-size: 0.6rem;
+      padding: 0.1rem 0.4rem;
+      margin-left: 0.5rem;
+      text-transform: uppercase;
+    }
+    .badge-rl { background: var(--gold); color: var(--bg); }
+    .badge-ai { background: var(--accent); color: var(--bg); }
+    .badge-human { background: var(--phosphor); color: var(--bg); }
+    .console {
+      max-width: 520px;
+      width: 100%;
+      margin-top: 1.5rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      min-height: 60px;
+      max-height: 200px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    @media (max-width: 600px) {
+      .stage { max-width: 100%; }
+      .loop-label { display: none; }
+      .status-bar { gap: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="dashboard.html">\u2190 Dashboard</a>
+    <a href="hub.html">Skills Hub</a>
+  </div>
+
+  <div class="header">
+    <h1>Studio Create — Running Pipeline</h1>
+    <p>Execute stages, track progress, improve from feedback</p>
+  </div>
+
+  <div class="status-bar">
+    <div class="status-item">
+      <span class="dot dot-idle" id="mode-dot"></span>
+      <strong id="mode-text">Idle</strong>
+    </div>
+    <div class="status-item">
+      Project: <strong id="current-project">PC-000</strong>
+    </div>
+    <div class="status-item">
+      Stage: <strong id="current-stage">\u2014</strong>
+    </div>
+    <div class="status-item">
+      Outputs: <strong id="stat-outputs">0</strong>
+    </div>
+    <div class="status-item">
+      Good: <strong id="stat-good">0</strong>
+    </div>
+  </div>
+
+  <div class="pipeline" id="pipeline">
+    <!-- Stages injected by JS -->
+  </div>
+
+  <div class="recent-runs">
+    <h3>Recent Agent Runs</h3>
+    <div id="recent-runs"></div>
+  </div>
+
+  <div class="console" id="console">Ready. Select a project and trigger a stage.</div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let projects = [];
+    let currentProject = 'PC-000';
+
+    const STAGES = [
+      { id: 'input', name: '01 \u2014 Client Input', badge: 'human', desc: ['Emails, Slack threads, voice notes','Behance job posts, screenshots','Project briefs, revision requests'], agents: [], trigger: null },
+      { id: 'intake', name: '02 \u2014 Intake Agent', badge: 'ai', desc: ['Structured brief extraction','Missing asset detection','Risk flagging','Next action recommendation'], agents: ['intake','strategy'], trigger: 'intake' },
+      { id: 'creative', name: '03 \u2014 Creative Agents', badge: 'ai', desc: ['3 design directions with full specs','Copy, captions, headlines','Visual prompts for generation','Layout plans and production specs'], agents: ['creative_director','content','social','portfolio','figma','autoshorts'], trigger: 'creative' },
+      { id: 'review', name: '04 \u2014 Output Review', badge: 'human', desc: ['Web dashboard with all outputs','Thumbs up / thumbs down','1-5 star rating','Text feedback (why good/bad)'], agents: [], trigger: null },
+      { id: 'training', name: '05 \u2014 Training Log', badge: 'rl', desc: ['JSONL dataset: prompt + output + feedback','Good examples marked for fine-tuning','Bad examples marked for rejection','Text explanations train the model why'], agents: [], trigger: null },
+      { id: 'finetune', name: '06 \u2014 Model Improvement', badge: 'rl', desc: ['Export good-only dataset','Fine-tune local LLM (Ollama, vLLM)','Agent outputs improve over time','Studio-specific tone and quality'], agents: [], trigger: 'finetune' },
+      { id: 'deploy', name: '07 \u2014 Better Agents', badge: 'ai', desc: ['Higher quality outputs','Fewer revisions needed','Eric\'s tone learned from feedback','Production awareness improves'], agents: [], trigger: null },
+    ];
+
+    async function loadProjects() {
+      try {
+        const res = await fetch('/studio-afterlife/create/api/airtable/projects');
+        const data = await res.json();
+        if (data.ok) projects = data.projects;
+      } catch (e) {}
+    }
+
+    async function refresh() {
+      try {
+        const res = await fetch('/studio-afterlife/create/api/pipeline/status');
+        const data = await res.json();
+        if (data.ok) render(data);
+      } catch (e) {
+        log('Status refresh failed: ' + e.message);
+      }
+    }
+
+    function render(data) {
+      // Status bar
+      const mode = data.mode || 'idle';
+      $('mode-dot').className = 'dot dot-' + (mode === 'running' ? 'running' : mode === 'idle' ? 'idle' : 'completed');
+      $('mode-text').textContent = mode.charAt(0).toUpperCase() + mode.slice(1);
+      $('current-project').textContent = data.current_project || 'PC-000';
+      $('current-stage').textContent = data.current_stage ? data.current_stage.replace('_',' ') : '\u2014';
+      $('stat-outputs').textContent = (data.stats && data.stats.total_outputs) || 0;
+      $('stat-good').textContent = (data.stats && data.stats.good) || 0;
+      currentProject = data.current_project || 'PC-000';
+
+      // Stages
+      const container = $('pipeline');
+      let html = '';
+      for (let i = 0; i < STAGES.length; i++) {
+        const stageDef = STAGES[i];
+        const stageData = (data.stages || []).find(s => s.id === stageDef.id) || { status: 'pending' };
+        const isActive = stageData.status === 'active';
+        const isCompleted = stageData.status === 'completed';
+        const isPending = !isActive && !isCompleted;
+
+        html += `<div class="stage ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}">`;
+        html += `<div class="stage-title">${stageDef.name} <span class="badge badge-${stageDef.badge}">${stageDef.badge}</span>`;
+        html += `<span class="stage-status status-${stageData.status}">${stageData.status}</span></div>`;
+        html += `<div class="stage-body"><ul>${stageDef.desc.map(d => `<li>${d}</li>`).join('')}</ul>`;
+        if (stageDef.agents.length) {
+          html += `<div class="agents-row">${stageDef.agents.map(a => `<span class="agent-tag">${a}</span>`).join('')}</div>`;
+        }
+        html += `</div>`;
+
+        // Trigger button for executable stages
+        if (stageDef.trigger && isPending) {
+          html += `<div class="stage-actions">
+            <button class="btn btn-primary" onclick="triggerStage('${stageDef.trigger}')">Run ${stageDef.trigger}</button>
+            <select id="project-select-${stageDef.id}" style="background:var(--bg);color:var(--text);border:1px solid var(--border);font-size:0.7rem;padding:0.3rem;">
+              ${projects.map(p => `<option value="${p.id}" ${p.id === currentProject ? 'selected' : ''}>${p.id} ${p.client ? '\u2014 ' + p.client : ''}</option>`).join('')}
+              <option value="PC-000">PC-000 \u2014 Internal</option>
+            </select>
+          </div>`;
+        }
+        html += `</div>`;
+
+        // Arrow between stages
+        if (i < STAGES.length - 1) {
+          const nextStage = (data.stages || []).find(s => s.id === STAGES[i+1].id);
+          const arrowClass = isCompleted ? 'completed' : isActive ? 'active' : '';
+          const isLoop = stageDef.id === 'review';
+          html += `<div class="arrow ${isLoop ? 'loop' : ''} ${arrowClass}">${isLoop ? '<span class="loop-label">Reinforcement Loop \u2192</span>' : ''}</div>`;
+        }
+      }
+      container.innerHTML = html;
+
+      // Recent runs
+      const runsContainer = $('recent-runs');
+      const runs = data.recent_outputs || [];
+      if (!runs.length) {
+        runsContainer.innerHTML = '<div style="color:var(--text-dim);font-size:0.8rem;">No recent runs.</div>';
+      } else {
+        runsContainer.innerHTML = runs.slice(0, 8).map(r => `
+          <div class="run-item">
+            <span><span class="agent">${(r.agent_id || 'unknown').replace(/_/g,' ')}</span> <span class="project">${r.project_id || '?'}</span></span>
+            <span class="time">${r.started_at ? new Date(r.started_at).toLocaleString() : ''}</span>
+          </div>
+        `).join('');
+      }
+
+      // Good threshold notice
+      if (data.stats && data.stats.good_threshold_met) {
+        log('Good output threshold met (' + data.stats.good + '). Fine-tuning ready.');
+      }
+    }
+
+    async function triggerStage(stage) {
+      const select = document.getElementById('project-select-' + (stage === 'intake' ? 'intake' : 'creative'));
+      const project = select ? select.value : currentProject;
+      log(`Triggering ${stage} for ${project}...`);
+      try {
+        const res = await fetch('/studio-afterlife/create/api/pipeline/trigger', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ stage, project })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          log(`Stage ${stage} triggered. Agent returned code ${data.agent_result.returncode || 'N/A'}`);
+          if (data.agent_result.stdout) log(data.agent_result.stdout.slice(0, 500));
+        } else {
+          log('Trigger failed: ' + (data.error || 'unknown'));
+        }
+      } catch (e) {
+        log('Trigger error: ' + e.message);
+      }
+      setTimeout(refresh, 2000);
+    }
+
+    function log(msg) {
+      const c = $('console');
+      const time = new Date().toLocaleTimeString();
+      c.textContent = `[${time}] ${msg}\n` + c.textContent;
+    }
+
+    // Init
+    loadProjects().then(() => {
+      refresh();
+      setInterval(refresh, 5000);
+    });
+  </script>
+</body>
+</html>

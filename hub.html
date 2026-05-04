@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio Create — Skills Hub</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-hover: #1c2128;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --text-dim: #8b949e;
+      --accent: #58a6ff;
+      --good: #238636;
+      --bad: #da3633;
+      --gold: #d29922;
+      --warning: #f0883e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 1.5rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .top-nav {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .top-nav a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-family: "SF Mono", Monaco, monospace;
+    }
+    .top-nav a:hover { color: var(--accent); }
+    .header {
+      margin-bottom: 1.5rem;
+    }
+    .header h1 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin: 0 0 0.3rem 0;
+    }
+    .header .subtitle {
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+    .search-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .search-bar input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 1rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    .search-bar input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .search-bar button {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .batch-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      padding: 0.75rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .batch-bar.hidden { display: none; }
+    .batch-info {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+    .batch-info strong { color: var(--text); }
+    .batch-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .filters {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.15s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .stats-bar {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+      font-family: "SF Mono", Monaco, monospace;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 0.75rem;
+    }
+    .skill-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      transition: all 0.15s;
+      position: relative;
+    }
+    .skill-card:hover {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+    .skill-card.installed {
+      border-left: 3px solid var(--good);
+    }
+    .skill-card.selected {
+      border-color: var(--accent);
+      background: rgba(88, 166, 255, 0.08);
+    }
+    .skill-card .skill-source {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      font-family: "SF Mono", Monaco, monospace;
+      margin-bottom: 0.3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .skill-card .skill-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 0.3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .skill-card .skill-desc {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      line-height: 1.4;
+      margin-bottom: 0.5rem;
+    }
+    .skill-card .skill-meta {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+      align-items: center;
+    }
+    .badge {
+      font-size: 0.65rem;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      font-family: "SF Mono", Monaco, monospace;
+    }
+    .badge-category { color: var(--accent); }
+    .badge-trusted { color: var(--gold); border-color: var(--gold); }
+    .badge-community { color: var(--text-dim); }
+    .badge-builtin { color: var(--good); border-color: var(--good); }
+    .badge-safe { background: rgba(35, 134, 54, 0.15); color: var(--good); border-color: var(--good); }
+    .badge-danger { background: rgba(218, 54, 51, 0.15); color: var(--bad); border-color: var(--bad); }
+    .rating-stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.15rem;
+      font-size: 0.8rem;
+    }
+    .rating-stars .star {
+      color: var(--gold);
+    }
+    .rating-stars .star.empty {
+      color: var(--border);
+    }
+    .rating-count {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      margin-left: 0.3rem;
+    }
+    .skill-actions {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .skill-actions label {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      cursor: pointer;
+      user-select: none;
+    }
+    .skill-actions input[type="checkbox"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .btn {
+      font-family: "SF Mono", Monaco, monospace;
+      font-size: 0.75rem;
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.8rem;
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.15s;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-install {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+    .btn-install:hover {
+      background: #79b8ff;
+    }
+    .btn-installed {
+      background: rgba(35, 134, 54, 0.15);
+      color: var(--good);
+      border-color: var(--good);
+      cursor: default;
+    }
+    .btn-rate {
+      background: transparent;
+      border-color: var(--gold);
+      color: var(--gold);
+      padding: 0.3rem 0.6rem;
+    }
+    .btn-rate:hover {
+      background: rgba(210, 153, 34, 0.15);
+    }
+    .rate-modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .rate-modal.active {
+      display: flex;
+    }
+    .rate-modal-content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      width: 90%;
+      max-width: 400px;
+    }
+    .rate-modal-content h3 {
+      margin-bottom: 1rem;
+      font-size: 1.1rem;
+    }
+    .rate-stars-input {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      font-size: 1.5rem;
+    }
+    .rate-stars-input .star-btn {
+      cursor: pointer;
+      color: var(--border);
+      transition: color 0.15s;
+    }
+    .rate-stars-input .star-btn:hover,
+    .rate-stars-input .star-btn.active {
+      color: var(--gold);
+    }
+    .rate-modal-content textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      resize: vertical;
+      min-height: 80px;
+    }
+    .rate-modal-actions {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: flex-end;
+    }
+    .install-log {
+      margin-top: 2rem;
+      padding: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: "SF Mono", Monaco, monospace;
+      font-size: 0.75rem;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .install-log .log-entry {
+      padding: 0.3rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .install-log .log-entry:last-child { border-bottom: none; }
+    .install-log .log-time { color: var(--text-dim); }
+    .install-log .log-success { color: var(--good); }
+    .install-log .log-error { color: var(--bad); }
+    @media (max-width: 600px) {
+      .skills-grid { grid-template-columns: 1fr; }
+      .batch-bar { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-nav">
+    <a href="dashboard.html">← Dashboard</a>
+    <a href="pipeline.html">Pipeline →</a>
+    <a href="hackathon.html">Hackathon →</a>
+  </div>
+
+  <div class="header">
+    <h1>Skills Hub</h1>
+    <div class="subtitle">Discover, install, and rate community skills</div>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" id="search" placeholder="Search skills..." oninput="filterSkills()">
+    <button onclick="refreshHub()">Refresh</button>
+  </div>
+
+  <div class="batch-bar hidden" id="batch-bar">
+    <div class="batch-info">
+      <strong id="batch-count">0</strong> skills selected
+    </div>
+    <div class="batch-actions">
+      <button class="btn" onclick="selectAllVisible()">Select All</button>
+      <button class="btn" onclick="clearSelection()">Clear</button>
+      <button class="btn btn-install" onclick="installSelected()">Install Selected</button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="setFilter('all')">All</button>
+    <button class="filter-btn" onclick="setFilter('installed')">Installed</button>
+    <button class="filter-btn" onclick="setFilter('available')">Available</button>
+    <button class="filter-btn" onclick="setFilter('trusted')">Trusted</button>
+    <button class="filter-btn" onclick="setFilter('community')">Community</button>
+  </div>
+
+  <div class="stats-bar">
+    <span id="stat-installed">0 installed</span>
+    <span id="stat-available">0 available</span>
+    <span id="stat-trusted">0 trusted</span>
+    <span id="stat-rated">0 rated</span>
+  </div>
+
+  <div class="skills-grid" id="skills-grid"></div>
+
+  <div class="install-log" id="install-log">
+    <div style="color:var(--text-dim);margin-bottom:0.5rem;">Install Log</div>
+    <div id="log-entries"></div>
+  </div>
+
+  <div class="rate-modal" id="rate-modal">
+    <div class="rate-modal-content">
+      <h3>Rate <span id="rate-skill-name"></span></h3>
+      <div class="rate-stars-input" id="rate-stars-input">
+        <span class="star-btn" data-val="1">★</span>
+        <span class="star-btn" data-val="2">★</span>
+        <span class="star-btn" data-val="3">★</span>
+        <span class="star-btn" data-val="4">★</span>
+        <span class="star-btn" data-val="5">★</span>
+      </div>
+      <textarea id="rate-comment" placeholder="What worked? What didn't?"></textarea>
+      <div class="rate-modal-actions">
+        <button class="btn" onclick="closeRateModal()">Cancel</button>
+        <button class="btn btn-install" onclick="submitRating()">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let allSkills = [];
+    let installedSkills = [];
+    let currentFilter = 'all';
+    let selectedSkills = new Set();
+    let skillRatings = {};
+    let currentRatingSkill = null;
+    let currentRatingValue = 0;
+
+    const DEFAULT_TAPS = [
+      { owner: 'openai', repo: 'skills', path: 'skills/.curated', trust: 'trusted' },
+      { owner: 'anthropics', repo: 'skills', path: '', trust: 'trusted' },
+      { owner: 'mutonby', repo: 'skill-autoshorts', path: '', trust: 'community' },
+    ];
+
+    async function loadInstalled() {
+      try {
+        const res = await fetch('/studio-afterlife/create/skills/');
+        if (!res.ok) return;
+        const text = await res.text();
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(text, 'text/html');
+        const links = Array.from(doc.querySelectorAll('a'));
+        installedSkills = links.map(a => a.textContent.replace('/', ''))
+          .filter(n => n && !n.startsWith('.') && n !== 'Parent Directory');
+      } catch (e) {
+        installedSkills = [];
+      }
+    }
+
+    async function loadRatings() {
+      try {
+        const res = await fetch('/studio-afterlife/create/hub-ratings.json');
+        if (res.ok) {
+          skillRatings = await res.json();
+        }
+      } catch (e) {
+        skillRatings = {};
+      }
+    }
+
+    async function saveRatings() {
+      localStorage.setItem('studio-hub-ratings', JSON.stringify(skillRatings));
+      // Also persist to server
+      try {
+        await fetch('/studio-afterlife/create/hub-ratings.json', {
+          method: 'PUT',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(skillRatings)
+        });
+      } catch (e) {
+        // Server may not support PUT; localStorage is fallback
+      }
+    }
+
+    function getRating(skillName) {
+      // Check server ratings first, then localStorage
+      if (skillRatings[skillName]) return skillRatings[skillName];
+      try {
+        const local = JSON.parse(localStorage.getItem('studio-hub-ratings') || '{}');
+        return local[skillName] || { avg: 0, count: 0, reviews: [] };
+      } catch (e) {
+        return { avg: 0, count: 0, reviews: [] };
+      }
+    }
+
+    async function discoverFromTap(tap) {
+      try {
+        const apiUrl = `https://api.github.com/repos/${tap.owner}/${tap.repo}/contents/${tap.path}`;
+        const res = await fetch(apiUrl);
+        if (!res.ok) return [];
+        const items = await res.json();
+        return items.filter(item => item.type === 'dir' && !item.name.startsWith('.'))
+          .map(item => ({
+            name: item.name,
+            source: `${tap.owner}/${tap.repo}`,
+            trust: tap.trust,
+            installed: installedSkills.includes(item.name),
+          }));
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function loadHub() {
+      await loadInstalled();
+      await loadRatings();
+      const discovered = [];
+      for (const tap of DEFAULT_TAPS) {
+        const skills = await discoverFromTap(tap);
+        discovered.push(...skills);
+      }
+      allSkills = discovered;
+      renderSkills();
+      updateStats();
+    }
+
+    function renderStars(avg) {
+      const full = Math.floor(avg);
+      const half = avg - full >= 0.5;
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        if (i <= full) html += '<span class="star">★</span>';
+        else if (i === full + 1 && half) html += '<span class="star">★</span>';
+        else html += '<span class="star empty">★</span>';
+      }
+      return html;
+    }
+
+    function renderSkills() {
+      const grid = $('skills-grid');
+      const search = $('search').value.toLowerCase();
+
+      let filtered = allSkills;
+
+      if (currentFilter === 'installed') {
+        filtered = filtered.filter(s => s.installed);
+      } else if (currentFilter === 'available') {
+        filtered = filtered.filter(s => !s.installed);
+      } else if (currentFilter === 'trusted') {
+        filtered = filtered.filter(s => s.trust === 'trusted');
+      } else if (currentFilter === 'community') {
+        filtered = filtered.filter(s => s.trust === 'community');
+      }
+
+      if (search) {
+        filtered = filtered.filter(s => s.name.toLowerCase().includes(search));
+      }
+
+      if (!filtered.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;color:var(--text-dim);padding:2rem;text-align:center;">No skills found.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(skill => {
+        const rating = getRating(skill.name);
+        const isSelected = selectedSkills.has(skill.name);
+        return `
+        <div class="skill-card ${skill.installed ? 'installed' : ''} ${isSelected ? 'selected' : ''}" data-name="${skill.name}">
+          <div class="skill-source">
+            ${skill.source}
+            ${rating.count > 0 ? `<span class="rating-stars" title="${rating.avg.toFixed(1)} stars from ${rating.count} reviews">${renderStars(rating.avg)}<span class="rating-count">${rating.count}</span></span>` : ''}
+          </div>
+          <div class="skill-name">
+            ${skill.name}
+            ${skill.installed ? '<span style="font-size:0.7rem;color:var(--good);">✓</span>' : ''}
+          </div>
+          <div class="skill-desc">${skill.name.replace(/_/g, ' ').toUpperCase()} skill from ${skill.source}</div>
+          <div class="skill-meta">
+            <span class="badge badge-${skill.trust}">${skill.trust}</span>
+            ${skill.installed ? '<span class="badge badge-safe">safe</span>' : ''}
+          </div>
+          <div class="skill-actions">
+            ${!skill.installed ? `
+              <label>
+                <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleSelect('${skill.name}')">
+                Select
+              </label>
+            ` : ''}
+            ${skill.installed
+              ? '<button class="btn btn-installed">Installed</button>'
+              : `<button class="btn btn-install" onclick="installSkill('${skill.name}', '${skill.source}')">Install</button>`
+            }
+            <button class="btn" onclick="viewSkill('${skill.name}')">View</button>
+            <button class="btn btn-rate" onclick="openRateModal('${skill.name}')">Rate</button>
+          </div>
+        </div>
+      `}).join('');
+
+      updateBatchBar();
+    }
+
+    function updateStats() {
+      $('stat-installed').textContent = `${installedSkills.length} installed`;
+      $('stat-available').textContent = `${allSkills.filter(s => !s.installed).length} available`;
+      $('stat-trusted').textContent = `${allSkills.filter(s => s.trust === 'trusted').length} trusted`;
+      const ratedCount = Object.values(skillRatings).filter(r => r.count > 0).length;
+      $('stat-rated').textContent = `${ratedCount} rated`;
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      renderSkills();
+    }
+
+    function filterSkills() {
+      renderSkills();
+    }
+
+    function toggleSelect(name) {
+      if (selectedSkills.has(name)) {
+        selectedSkills.delete(name);
+      } else {
+        selectedSkills.add(name);
+      }
+      renderSkills();
+    }
+
+    function selectAllVisible() {
+      const visible = getVisibleSkills().filter(s => !s.installed);
+      visible.forEach(s => selectedSkills.add(s.name));
+      renderSkills();
+    }
+
+    function clearSelection() {
+      selectedSkills.clear();
+      renderSkills();
+    }
+
+    function getVisibleSkills() {
+      const search = $('search').value.toLowerCase();
+      let filtered = allSkills;
+      if (currentFilter === 'installed') filtered = filtered.filter(s => s.installed);
+      else if (currentFilter === 'available') filtered = filtered.filter(s => !s.installed);
+      else if (currentFilter === 'trusted') filtered = filtered.filter(s => s.trust === 'trusted');
+      else if (currentFilter === 'community') filtered = filtered.filter(s => s.trust === 'community');
+      if (search) filtered = filtered.filter(s => s.name.toLowerCase().includes(search));
+      return filtered;
+    }
+
+    function updateBatchBar() {
+      const bar = $('batch-bar');
+      const count = selectedSkills.size;
+      $('batch-count').textContent = count;
+      if (count > 0) {
+        bar.classList.remove('hidden');
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    async function installSelected() {
+      const names = Array.from(selectedSkills);
+      if (!names.length) return;
+      log(`Batch installing ${names.length} skills...`);
+      for (const name of names) {
+        const skill = allSkills.find(s => s.name === name);
+        if (skill) {
+          await installSkill(name, skill.source);
+        }
+      }
+      selectedSkills.clear();
+      renderSkills();
+      log(`Batch install complete: ${names.length} skills`, 'success');
+    }
+
+    function log(message, type = 'info') {
+      const container = $('log-entries');
+      const time = new Date().toLocaleTimeString();
+      const colorClass = type === 'success' ? 'log-success' : type === 'error' ? 'log-error' : '';
+      container.innerHTML = `<div class="log-entry"><span class="log-time">${time}</span> <span class="${colorClass}">${message}</span></div>` + container.innerHTML;
+    }
+
+    async function installSkill(name, source) {
+      log(`Installing ${name} from ${source}...`);
+      try {
+        const res = await fetch(`/studio-afterlife/create/api/install-skill?name=${encodeURIComponent(name)}&source=${encodeURIComponent(source)}`);
+        if (res.ok) {
+          const data = await res.json();
+          log(`✓ ${name} installed`, 'success');
+          installedSkills.push(name);
+          const skill = allSkills.find(s => s.name === name);
+          if (skill) skill.installed = true;
+          renderSkills();
+        } else {
+          log(`✗ ${name} failed: ${res.status}`, 'error');
+        }
+      } catch (e) {
+        log(`✗ ${name}: ${e.message}`, 'error');
+      }
+    }
+
+    function viewSkill(name) {
+      window.open(`https://github.com/search?q=repo:openai/skills+${name}`, '_blank');
+    }
+
+    function openRateModal(name) {
+      currentRatingSkill = name;
+      currentRatingValue = 0;
+      $('rate-skill-name').textContent = name;
+      $('rate-comment').value = '';
+      document.querySelectorAll('#rate-stars-input .star-btn').forEach(s => s.classList.remove('active'));
+      $('rate-modal').classList.add('active');
+    }
+
+    function closeRateModal() {
+      $('rate-modal').classList.remove('active');
+      currentRatingSkill = null;
+      currentRatingValue = 0;
+    }
+
+    document.querySelectorAll('#rate-stars-input .star-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentRatingValue = parseInt(btn.dataset.val);
+        document.querySelectorAll('#rate-stars-input .star-btn').forEach(s => {
+          s.classList.toggle('active', parseInt(s.dataset.val) <= currentRatingValue);
+        });
+      });
+    });
+
+    async function submitRating() {
+      if (!currentRatingSkill || currentRatingValue === 0) {
+        log('Please select a star rating', 'error');
+        return;
+      }
+      const comment = $('rate-comment').value.trim();
+      // Persist to server
+      try {
+        const res = await fetch('/studio-afterlife/create/api/rate-skill', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            name: currentRatingSkill,
+            stars: currentRatingValue,
+            comment: comment
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          skillRatings[currentRatingSkill] = data.rating;
+          await saveRatings();
+          log(`Rated ${currentRatingSkill}: ${currentRatingValue}★`, 'success');
+        } else {
+          log('Server save failed, stored locally', 'error');
+          // Fallback to local
+          const rating = getRating(currentRatingSkill);
+          rating.reviews.push({ stars: currentRatingValue, comment, date: new Date().toISOString() });
+          const total = rating.reviews.reduce((sum, r) => sum + r.stars, 0);
+          rating.avg = total / rating.reviews.length;
+          rating.count = rating.reviews.length;
+          skillRatings[currentRatingSkill] = rating;
+          await saveRatings();
+        }
+      } catch (e) {
+        log('Network error, stored locally', 'error');
+      }
+      closeRateModal();
+      renderSkills();
+    }
+
+    function refreshHub() {
+      loadHub();
+      log('Hub refreshed', 'success');
+    }
+
+    // Close modal on backdrop click
+    $('rate-modal').addEventListener('click', (e) => {
+      if (e.target === $('rate-modal')) closeRateModal();
+    });
+
+    loadHub();
+  </script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+[
+  {
+    "skill": "autoshorts",
+    "cron": "0 9 * * *",
+    "input_file": null,
+    "project": "pc-029-jay-lowry",
+    "enabled": true,
+    "created_at": "2026-05-02T02:15:09.390746+00:00"
+  }
+]

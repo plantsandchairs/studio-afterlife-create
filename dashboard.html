@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio Create — Project Dashboard</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-hover: #1c2128;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --text-dim: #8b949e;
+      --accent: #58a6ff;
+      --good: #238636;
+      --bad: #da3633;
+      --gold: #d29922;
+      --phosphor: #39ff14;
+      --warning: #f0883e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 1.5rem;
+      line-height: 1.5;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .top-nav {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .top-nav a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-family: "SF Mono", Monaco, monospace;
+      transition: color 0.15s;
+    }
+    .top-nav a:hover { color: var(--accent); }
+    .header {
+      margin-bottom: 1.5rem;
+    }
+    .header h1 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin: 0 0 0.3rem 0;
+      letter-spacing: -0.02em;
+    }
+    .header .subtitle {
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+    .project-filter {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .project-chip {
+      font-family: "SF Mono", Monaco, monospace;
+      font-size: 0.75rem;
+      padding: 0.35rem 0.7rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-dim);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .project-chip:hover { border-color: var(--accent); color: var(--text); }
+    .project-chip.active {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      transition: border-color 0.15s;
+    }
+    .stat-card:hover { border-color: var(--accent); }
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-family: "SF Mono", Monaco, monospace;
+    }
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 0.3rem;
+    }
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 2rem 0 1rem 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .section-title .count {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      font-family: "SF Mono", Monaco, monospace;
+      background: var(--surface);
+      padding: 0.15rem 0.5rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .output-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+    .output-card.project-pc-000 { border-left: 3px solid var(--accent); }
+    .output-card.project-pc-001 { border-left: 3px solid var(--good); }
+    .output-card.project-pc-017 { border-left: 3px solid var(--gold); }
+    .output-header {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .output-meta {
+      font-family: "SF Mono", Monaco, monospace;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .output-meta strong { color: var(--text); }
+    .project-badge {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      color: var(--accent);
+    }
+    .stage-badge {
+      font-size: 0.65rem;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .stage-intake { background: rgba(88,166,255,0.15); color: var(--accent); }
+    .stage-creative { background: rgba(57,255,20,0.15); color: var(--phosphor); }
+    .stage-review { background: rgba(210,153,34,0.15); color: var(--gold); }
+    .output-body {
+      padding: 1rem;
+      font-size: 0.85rem;
+      max-height: 300px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      background: var(--bg);
+      font-family: "SF Mono", Monaco, monospace;
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+    .feedback-bar {
+      padding: 0.75rem 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+      background: var(--surface);
+    }
+    .btn {
+      font-family: "SF Mono", Monaco, monospace;
+      font-size: 0.75rem;
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.8rem;
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.15s;
+    }
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+    .btn-good {
+      background: rgba(35, 134, 54, 0.15);
+      color: var(--good);
+      border-color: var(--good);
+    }
+    .btn-good:hover { background: rgba(35, 134, 54, 0.25); }
+    .btn-bad {
+      background: rgba(218, 54, 51, 0.15);
+      color: var(--bad);
+      border-color: var(--bad);
+    }
+    .btn-bad:hover { background: rgba(218, 54, 51, 0.25); }
+    .rating-stars { display: flex; gap: 0.2rem; }
+    .star { cursor: pointer; font-size: 1rem; color: var(--text-dim); }
+    .star.active { color: var(--gold); }
+    .feedback-text {
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+      padding: 0.4rem;
+      flex: 1;
+      min-width: 200px;
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 6px;
+    }
+    .export-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin: 1rem 0;
+      flex-wrap: wrap;
+    }
+    .empty {
+      color: var(--text-dim);
+      padding: 1.5rem;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+    .error {
+      color: var(--bad);
+      padding: 1rem;
+      border: 1px solid var(--bad);
+      background: rgba(218, 54, 51, 0.1);
+      border-radius: 8px;
+    }
+    .autonomy-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .autonomy-panel h3 {
+      font-size: 0.9rem;
+      margin: 0 0 0.75rem 0;
+      color: var(--text);
+    }
+    .autonomy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+    }
+    .autonomy-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+    }
+    .autonomy-item .status {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 0.5rem;
+    }
+    .status-active { background: var(--good); }
+    .status-idle { background: var(--text-dim); }
+    .status-warning { background: var(--warning); }
+    .status-running { background: var(--accent); animation: pulse 1.5s infinite; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    @media (max-width: 600px) {
+      body { padding: 1rem; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-nav">
+    <a href="pipeline.html">Pipeline &rarr;</a>
+    <a href="hub.html">Skills Hub &rarr;</a>
+    <a href="#outputs">Outputs &darr;</a>
+  </div>
+
+  <div class="header">
+    <h1>Studio Create</h1>
+    <div class="subtitle" id="subtitle">Loading projects from Airtable...</div>
+  </div>
+
+  <div class="project-filter" id="project-filter">
+    <span style="font-size:0.8rem;color:var(--text-dim);">Filter:</span>
+    <button class="project-chip active" data-project="all" onclick="filterProject('all')">All</button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-value" id="stat-total">0</div>
+      <div class="stat-label">Outputs</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="stat-rated">0</div>
+      <div class="stat-label">Rated</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="stat-good">0</div>
+      <div class="stat-label">Good</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="stat-bad">0</div>
+      <div class="stat-label">Bad</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="stat-avg">&mdash;</div>
+      <div class="stat-label">Avg Rating</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="stat-projects">0</div>
+      <div class="stat-label">Projects</div>
+    </div>
+  </div>
+
+  <div class="autonomy-panel">
+    <h3>Pipeline Status</h3>
+    <div class="autonomy-grid" id="pipeline-status">
+      <div class="autonomy-item"><span class="status status-idle"></span><strong>Idle</strong></div>
+    </div>
+  </div>
+
+  <div class="section-title" id="outputs">
+    Recent Outputs
+    <span class="count" id="output-count">0</span>
+  </div>
+  <div class="export-bar">
+    <button class="btn" onclick="exportTrainingData()">Export Training JSON</button>
+    <button class="btn" onclick="exportGoodOnly()">Export Good Only</button>
+    <button class="btn" onclick="loadAll()">Refresh</button>
+  </div>
+  <div id="outputs-container"><div class="empty">Loading...</div></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let entries = [];
+    let projects = [];
+    let currentFilter = 'all';
+
+    async function loadAll() {
+      await Promise.all([loadProjects(), loadTrainingData()]);
+      render();
+    }
+
+    async function loadProjects() {
+      try {
+        const res = await fetch('/studio-afterlife/create/api/airtable/projects');
+        const data = await res.json();
+        if (data.ok) {
+          projects = data.projects;
+          renderProjectFilter();
+          $('subtitle').textContent = `${projects.length} projects synced from Airtable — ${projects.filter(p => p.status === 'Active').length} active`;
+          $('stat-projects').textContent = projects.length;
+        }
+      } catch (e) {
+        $('subtitle').textContent = 'Airtable unavailable — showing cached data';
+      }
+    }
+
+    async function loadTrainingData() {
+      try {
+        const res = await fetch('/studio-afterlife/create/api/training/data', { cache: 'no-store' });
+        const data = await res.json();
+        if (data.ok) {
+          entries = data.entries || [];
+        }
+      } catch (err) {
+        // Fallback: try local file
+        try {
+          const res = await fetch('/studio-afterlife/create/training-data.json', { cache: 'no-store' });
+          if (res.ok) entries = await res.json();
+        } catch (e) {
+          entries = [];
+        }
+      }
+    }
+
+    async function loadPipelineStatus() {
+      try {
+        const res = await fetch('/studio-afterlife/create/api/pipeline/status');
+        const data = await res.json();
+        if (data.ok) {
+          renderPipelineStatus(data);
+        }
+      } catch (e) {}
+    }
+
+    function renderProjectFilter() {
+      const container = $('project-filter');
+      let html = '<span style="font-size:0.8rem;color:var(--text-dim);">Filter:</span>' +
+        '<button class="project-chip ' + (currentFilter === 'all' ? 'active' : '') + '" onclick="filterProject(\'all\')">All</button>';
+      for (const p of projects) {
+        if (p.id) {
+          html += `<button class="project-chip ${currentFilter === p.id ? 'active' : ''}" onclick="filterProject('${p.id}')">${p.id}</button>`;
+        }
+      }
+      container.innerHTML = html;
+    }
+
+    function filterProject(pid) {
+      currentFilter = pid;
+      renderProjectFilter();
+      renderOutputs();
+    }
+
+    function getProject(pid) {
+      return projects.find(p => p.id === pid) || { id: pid, client: pid, status: '' };
+    }
+
+    function getStageClass(agent) {
+      const a = (agent || '').toLowerCase();
+      if (a.includes('intake') || a.includes('strategy')) return 'stage-intake';
+      if (a.includes('creative') || a.includes('content') || a.includes('social')) return 'stage-creative';
+      return 'stage-review';
+    }
+
+    function render() {
+      renderStats();
+      renderOutputs();
+    }
+
+    function renderStats() {
+      const rated = entries.filter(e => e.rating !== null && e.rating !== undefined);
+      const good = entries.filter(e => e.feedback === 'good' || (e.rating && e.rating >= 4));
+      const bad = entries.filter(e => e.feedback === 'bad' || (e.rating && e.rating <= 2));
+      const avg = rated.length ? (rated.reduce((s, e) => s + (e.rating || 0), 0) / rated.length).toFixed(1) : '\u2014';
+      $('stat-total').textContent = entries.length;
+      $('stat-rated').textContent = rated.length;
+      $('stat-good').textContent = good.length;
+      $('stat-bad').textContent = bad.length;
+      $('stat-avg').textContent = avg;
+      $('output-count').textContent = entries.length;
+    }
+
+    function renderPipelineStatus(data) {
+      const container = $('pipeline-status');
+      let html = '';
+      for (const stage of data.stages || []) {
+        const statusClass = stage.status === 'active' ? 'status-running' :
+                           stage.status === 'completed' ? 'status-active' : 'status-idle';
+        html += `
+          <div class="autonomy-item">
+            <span class="status ${statusClass}"></span>
+            <strong>${stage.name}</strong>
+            <div style="font-size:0.7rem;color:var(--text-dim);margin-top:0.2rem;text-transform:uppercase;">${stage.status}</div>
+          </div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderOutputs() {
+      const container = $('outputs-container');
+      let filtered = entries;
+      if (currentFilter !== 'all') {
+        filtered = entries.filter(e => (e.project || '').toUpperCase() === currentFilter);
+      }
+      if (!filtered.length) {
+        container.innerHTML = '<div class="empty">No outputs for this project yet.</div>';
+        return;
+      }
+      container.innerHTML = '';
+      for (let i = filtered.length - 1; i >= Math.max(0, filtered.length - 20); i--) {
+        const e = filtered[i];
+        const realIndex = entries.indexOf(e);
+        const project = getProject(e.project || '');
+        const stageClass = getStageClass(e.agent);
+        const card = document.createElement('div');
+        card.className = `output-card project-${(project.id || 'unknown').toLowerCase()}`;
+        const preview = (e.output || '').substring(0, 600);
+        card.innerHTML = `
+          <div class="output-header">
+            <div class="output-meta">
+              <strong>${(e.agent || 'unknown').replace(/_/g,' ').toUpperCase()}</strong>
+              <span class="project-badge" title="${project.client}">${project.id || '?'}</span>
+              <span class="stage-badge ${stageClass}">${(e.agent || '').replace('_',' ')}</span>
+              <span>${new Date(e.timestamp || Date.now()).toLocaleString()}</span>
+            </div>
+            <div class="output-meta">${e.feedback ? e.feedback : 'Not rated'}</div>
+          </div>
+          <div class="output-body">${preview}${(e.output || '').length > 600 ? '...' : ''}</div>
+          <div class="feedback-bar">
+            <button class="btn btn-good" onclick="sendFeedback(${realIndex},'good',5)">Good</button>
+            <button class="btn btn-bad" onclick="sendFeedback(${realIndex},'bad',1)">Bad</button>
+            <div class="rating-stars" onclick="starRate(event,${realIndex})">
+              <span class="star ${(e.rating>=1)?'active':''}" data-rating="1">\u2605</span>
+              <span class="star ${(e.rating>=2)?'active':''}" data-rating="2">\u2605</span>
+              <span class="star ${(e.rating>=3)?'active':''}" data-rating="3">\u2605</span>
+              <span class="star ${(e.rating>=4)?'active':''}" data-rating="4">\u2605</span>
+              <span class="star ${(e.rating>=5)?'active':''}" data-rating="5">\u2605</span>
+            </div>
+            <input type="text" class="feedback-text" placeholder="Why good or bad?" value="${e.feedback_text || ''}" onkeydown="if(event.key==='Enter')sendTextFeedback(${realIndex},this.value)">
+          </div>
+        `;
+        container.appendChild(card);
+      }
+    }
+
+    async function sendFeedback(index, feedback, rating) {
+      try {
+        const res = await fetch('/studio-afterlife/create/api/training/feedback', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ index, feedback, rating })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          entries[index] = data.entry;
+          render();
+        }
+      } catch (e) {
+        // Fallback: local only
+        entries[index].feedback = feedback;
+        entries[index].rating = rating;
+        render();
+      }
+    }
+
+    function starRate(event, index) {
+      if (event.target.classList.contains('star')) {
+        const r = parseInt(event.target.dataset.rating);
+        const fb = r >= 4 ? 'good' : r <= 2 ? 'bad' : 'neutral';
+        sendFeedback(index, fb, r);
+      }
+    }
+
+    async function sendTextFeedback(index, text) {
+      try {
+        const res = await fetch('/studio-afterlife/create/api/training/feedback', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ index, feedback_text: text })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          entries[index] = data.entry;
+          render();
+        }
+      } catch (e) {
+        entries[index].feedback_text = text;
+        render();
+      }
+    }
+
+    function exportTrainingData() {
+      const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `training-data-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportGoodOnly() {
+      const good = entries.filter(e => e.feedback === 'good' || (e.rating && e.rating >= 4));
+      const blob = new Blob([JSON.stringify(good, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `training-good-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    loadAll();
+    loadPipelineStatus();
+    setInterval(loadPipelineStatus, 5000);
+  </script>
+</body>
+</html>

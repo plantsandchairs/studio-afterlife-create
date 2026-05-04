@@ -1,0 +1,45 @@
+{
+  "webapp-testing": {
+    "avg": 4.67,
+    "count": 3,
+    "reviews": [
+      {
+        "stars": 5,
+        "comment": "Great for debugging UI issues",
+        "date": "2026-04-28T10:00:00"
+      },
+      {
+        "stars": 4,
+        "comment": "Useful but needs more docs",
+        "date": "2026-04-28T11:00:00"
+      },
+      {
+        "stars": 5,
+        "comment": "Works great",
+        "date": "2026-05-01T19:49:49.475850"
+      }
+    ]
+  },
+  "canvas-design": {
+    "avg": 5.0,
+    "count": 1,
+    "reviews": [
+      {
+        "stars": 5,
+        "comment": "Beautiful output every time",
+        "date": "2026-04-27T09:00:00"
+      }
+    ]
+  },
+  "content-strategy": {
+    "avg": 4.0,
+    "count": 1,
+    "reviews": [
+      {
+        "stars": 4,
+        "comment": "Solid framework, good pillars",
+        "date": "2026-04-26T14:00:00"
+      }
+    ]
+  }
+}

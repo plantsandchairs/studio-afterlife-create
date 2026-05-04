@@ -1,0 +1,242 @@
+{
+  "autoshorts": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.225908+00:00"
+  },
+  "aspnet-core": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.215517+00:00"
+  },
+  "chatgpt-apps": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.216069+00:00"
+  },
+  "cli-creator": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.216314+00:00"
+  },
+  "cloudflare-deploy": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.216498+00:00"
+  },
+  "figma": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.216655+00:00"
+  },
+  "figma-code-connect-components": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.216792+00:00"
+  },
+  "figma-create-design-system-rules": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.216928+00:00"
+  },
+  "figma-create-new-file": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.217060+00:00"
+  },
+  "figma-generate-design": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.217186+00:00"
+  },
+  "figma-generate-library": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.217326+00:00"
+  },
+  "figma-implement-design": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.217463+00:00"
+  },
+  "figma-use": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.217593+00:00"
+  },
+  "gh-address-comments": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.217730+00:00"
+  },
+  "gh-fix-ci": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.217855+00:00"
+  },
+  "hatch-pet": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.217982+00:00"
+  },
+  "jupyter-notebook": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.218115+00:00"
+  },
+  "linear": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.218256+00:00"
+  },
+  "migrate-to-codex": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.218397+00:00"
+  },
+  "netlify-deploy": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.218539+00:00"
+  },
+  "notion-knowledge-capture": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.218704+00:00"
+  },
+  "notion-meeting-intelligence": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.219061+00:00"
+  },
+  "notion-research-documentation": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.219369+00:00"
+  },
+  "notion-spec-to-implementation": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.219582+00:00"
+  },
+  "openai-docs": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.219878+00:00"
+  },
+  "pdf": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.220080+00:00"
+  },
+  "playwright": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.220251+00:00"
+  },
+  "playwright-interactive": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.220609+00:00"
+  },
+  "screenshot": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.220857+00:00"
+  },
+  "security-best-practices": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.221084+00:00"
+  },
+  "security-ownership-map": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.221268+00:00"
+  },
+  "security-threat-model": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.221442+00:00"
+  },
+  "speech": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.224434+00:00"
+  },
+  "template-skill": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.224738+00:00"
+  },
+  "transcribe": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.224957+00:00"
+  },
+  "vercel-deploy": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.225195+00:00"
+  },
+  "winui-app": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.225428+00:00"
+  },
+  "yeet": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "safe",
+    "installed_at": "2026-05-02T02:03:04.225639+00:00"
+  },
+  "render-deploy": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "dangerous",
+    "installed_at": "2026-05-02T02:03:04.226222+00:00"
+  },
+  "sentry": {
+    "source": "https://github.com/openai/skills",
+    "trust_level": "trusted",
+    "scan_verdict": "dangerous",
+    "installed_at": "2026-05-02T02:03:04.226452+00:00"
+  }
+}
